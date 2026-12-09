@@ -21,7 +21,7 @@ exports.config = {
     // of the config file unless it's absolute.
     //
     specs: [
-        './test/specs/**/*.js'
+        './features/**/*.feature'
     ],
     // Patterns to exclude.
     exclude: [
@@ -119,7 +119,12 @@ exports.config = {
     //
     // Make sure you have the wdio adapter package for the specific framework installed
     // before running any tests.
-    framework: 'mocha',
+    framework: 'cucumber',
+
+    cucumberOpts: {
+        require: ['./features/step-definitions/**/*.js'],
+        timeout: 60000,
+    },
 
     //
     // The number of times to retry the entire specfile when it fails as a whole
@@ -237,13 +242,12 @@ exports.config = {
      * @param {boolean} result.passed    true if test has passed, otherwise false
      * @param {object}  result.retries   information about spec related retries, e.g. `{ attempts: 0, limit: 0 }`
      */
-    afterTest: async function (test, context, { error }) {
-        if (error) {
-            const fs = await import('node:fs');
+    afterStep: async function (step, scenario, result) {
+        if (!result.passed) {
+            const fs = require('node:fs');
             fs.mkdirSync('./screenshots', { recursive: true });
-            const browserName = browser.capabilities.browserName;
-            const name = test.title.replace(/[^a-z0-9]+/gi, '_');
-            await browser.saveScreenshot(`./screenshots/${browserName}_${name}.png`);
+            const name = scenario.name.replace(/[^a-z0-9]+/gi, '_');
+            await browser.saveScreenshot(`./screenshots/${browser.capabilities.browserName}_${name}.png`);
         }
     },
 
