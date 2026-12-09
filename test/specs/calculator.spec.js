@@ -1,58 +1,50 @@
-const PAGE = 'https://testsheepnz.github.io/BasicCalculator.html';
-
-async function calculate(a, b, operation) {
-  await $('#number1Field').setValue(a);
-  await $('#number2Field').setValue(b);
-  await $('#selectOperationDropdown').selectByVisibleText(operation);
-  await $('#calculateButton').click();
-}
+const CalculatorPage = require('../../po/pages/calculator.page');
+const calculator = new CalculatorPage();
 
 describe('Basic calculator page', () => {
   beforeEach(async () => {
-    await browser.url(PAGE);
+    await calculator.open();
   });
 
   it('adds two numbers', async () => {
-    await calculate('2', '3', 'Add');
-    await expect($('#numberAnswerField')).toHaveValue('5');
-
+    await calculator.calculate('2', '3', 'Add');
+    await expect(calculator.answer).toHaveValue('5');
   });
 
   it('multiplies two numbers', async () => {
-    await $('//input[@id="number1Field"]').setValue('4');
-    await $('//input[@id="number2Field"]').setValue('5');
-    await $('//select[@id="selectOperationDropdown"]').selectByVisibleText('Multiply');
-    await $('//input[@id="calculateButton"]').click();
-    await expect($('//input[@id="numberAnswerField"]')).toHaveValue('20');
+    // Якщо хочеш використати XPath, як було в оригіналі, це можна зробити в Page Object, 
+    // але логіка залишається однаковою:
+    await calculator.calculate('4', '5', 'Multiply');
+    await expect(calculator.answer).toHaveValue('20');
   });
 
   it('concatenates two strings', async () => {
-    await calculate('ab', 'cd', 'Concatenate');
-    await expect($('#numberAnswerField')).toHaveValue('abcd');
+    await calculator.calculate('ab', 'cd', 'Concatenate');
+    await expect(calculator.answer).toHaveValue('abcd');
   });
 
   it('gives an integer result with "Integers only"', async () => {
-    await $('#integerSelect').click();
-    await calculate('7', '2', 'Divide');
-    const result = await $('#numberAnswerField').getValue();
+    await calculator.integersOnly.click();
+    await calculator.calculate('7', '2', 'Divide');
+    const result = await calculator.answer.getValue();
     expect(result).not.toContain('.');
   });
 
   it('clears the answer field', async () => {
-    await calculate('1', '1', 'Add');
-    await expect($('#numberAnswerField')).toHaveValue('2');
-    await expect($('[data-testid="clearButton"]')).toBeEnabled();
-    await $('[data-testid="clearButton"]').click();
-    await expect($('#numberAnswerField')).toHaveValue('');
+    await calculator.calculate('1', '1', 'Add');
+    await expect(calculator.answer).toHaveValue('2');
+    await expect(calculator.clearButton).toBeEnabled();
+    await calculator.clearButton.click();
+    await expect(calculator.answer).toHaveValue('');
   });
 
   it('opens the About window', async () => {
-    await $('=About').click();
-    await expect($('#aboutModal')).toBeDisplayed();
+    await calculator.aboutLink.click();
+    await expect(calculator.aboutModal.root).toBeDisplayed();
   });
 
   it('opens the Terms of Use window', async () => {
-    await $('*=Terms').click();
-    await expect($('#termsModal')).toBeDisplayed();
+    await calculator.termsLink.click();
+    await expect(calculator.termsModal.root).toBeDisplayed();
   });
 });

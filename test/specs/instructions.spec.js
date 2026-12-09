@@ -1,8 +1,9 @@
-const PAGE = 'https://testsheepnz.github.io/random-game-instructions.html';
+const InstructionsPage = require('../../po/pages/instructions.page');
+const instructionsPage = new InstructionsPage();
 
 describe('Number Game instructions page', () => {
     beforeEach(async () => {
-        await browser.url(PAGE);
+        await instructionsPage.open();
     });
 
     it('has the instructions title', async () => {
@@ -10,15 +11,12 @@ describe('Number Game instructions page', () => {
     });
 
     it('shows the main heading', async () => {
-        await expect($('h1=Instructions for The Number Game')).toBeDisplayed();
+        await expect(instructionsPage.mainHeading).toBeDisplayed();
     });
 
     it('opens the game from the Play The Game link', async () => {
-       
-        const playLink = $('.intro-text a[href$="random-number.html"]');
-
-        await expect(playLink).toBeClickable();
-        await playLink.click();
+        await expect(instructionsPage.playLink).toBeClickable();
+        await instructionsPage.playLink.click();
         await expect(browser).toHaveUrl(expect.stringContaining('random-number.html'));
     });
 });

@@ -1,8 +1,9 @@
-const PAGE = 'https://testsheepnz.github.io/random-number.html';
+const GamePage = require('../../po/pages/game.page');
+const gamePage = new GamePage();
 
 describe('Number Game page', () => {
   beforeEach(async () => {
-    await browser.url(PAGE);
+    await gamePage.open();
   });
 
   it('has the right title', async () => {
@@ -10,7 +11,7 @@ describe('Number Game page', () => {
   });
 
   it('offers Demo and 13 builds to choose from', async () => {
-    const options = await $$('select option');
+    const options = await gamePage.buildDropdownOptions;
     const buildOptions = [];
 
     for (const option of options) {
@@ -21,11 +22,11 @@ describe('Number Game page', () => {
     }
     expect(buildOptions).toHaveLength(14);
 
-    await expect($('select option[value="0"]')).toHaveText('Demo');
+    await expect(gamePage.demoOption).toHaveText('Demo');
   });
 
   it('goes back to the instructions page', async () => {
-    await $('a[href$="random-game-instructions.html"]').click();
+    await gamePage.instructionsLink.click();
     await expect(browser).toHaveUrl(expect.stringContaining('random-game-instructions.html'));
   });
 });
