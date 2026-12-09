@@ -14,7 +14,7 @@ describe('Basic calculator page', () => {
 
   it('adds two numbers', async () => {
     await calculate('2', '3', 'Add');
-    await expect($('#numberAnswerField')).toHaveValue('6');
+    await expect($('#numberAnswerField')).toHaveValue('5');
 
   });
 
